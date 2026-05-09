@@ -24,6 +24,9 @@ function toolText(result) {
 async function callTool(client, name, args = {}) {
   const result = await client.callTool({ name, arguments: args });
   const text = toolText(result);
+  if (result?.isError) {
+    throw new Error(text || `Tool ${name} failed`);
+  }
   return { result, text };
 }
 
@@ -99,7 +102,7 @@ async function main() {
 
     summary.statusBefore = (await callTool(client, 'git_status', { path: WORKDIR, includeUntracked: true })).text;
 
-    summary.remoteResult = 'Remote configuration skipped; pushing directly to repository URL via gitmcp.';
+    summary.remoteResult = await ensureOriginRemote(client);
 
     await callTool(client, 'git_add', { path: WORKDIR, paths: ['.'], all: false });
 
@@ -111,8 +114,8 @@ async function main() {
 
     summary.pushResult = (await callTool(client, 'git_push', {
       path: WORKDIR,
-      remote: REPO_URL,
-      setUpstream: false,
+      remote: 'origin',
+      setUpstream: true,
     })).text;
 
     summary.statusAfter = (await callTool(client, 'git_status', { path: WORKDIR, includeUntracked: true })).text;
