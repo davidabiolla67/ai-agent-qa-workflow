@@ -99,7 +99,7 @@ async function main() {
 
     summary.statusBefore = (await callTool(client, 'git_status', { path: WORKDIR, includeUntracked: true })).text;
 
-    summary.remoteResult = await ensureOriginRemote(client);
+    summary.remoteResult = 'Remote configuration skipped; pushing directly to repository URL via gitmcp.';
 
     await callTool(client, 'git_add', { path: WORKDIR, paths: ['.'], all: false });
 
@@ -111,8 +111,8 @@ async function main() {
 
     summary.pushResult = (await callTool(client, 'git_push', {
       path: WORKDIR,
-      remote: 'origin',
-      setUpstream: true,
+      remote: REPO_URL,
+      setUpstream: false,
     })).text;
 
     summary.statusAfter = (await callTool(client, 'git_status', { path: WORKDIR, includeUntracked: true })).text;
